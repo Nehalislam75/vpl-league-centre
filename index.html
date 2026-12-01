@@ -5,7 +5,8 @@
 .bowling-leader .bigval,.bowling-leader .eyebrow{color:#b89aff}body.light .bowling-leader .bigval,body.light .bowling-leader .eyebrow{color:#6740b5}.scoretable select{min-width:125px}.leadercard .leaderline button{font-size:inherit}.leadercard .leaderline span{min-width:0;overflow-wrap:anywhere}</style></head><body><div class="shell"><header class="top"><div class="brand"><div class="mark">VPL</div><div><b>VATAPARA PREMIER LEAGUE</b><small>Official league centre · Cricket</small></div></div><div class="top-actions"><button id="theme" aria-label="Toggle light/dark theme">☀</button><button id="adminBtn">Admin ↗</button></div></header><nav class="nav" id="nav"></nav><main id="main"></main><footer class="footer"><span>© VPL · Vatapara Premier League</span><span id="connection">Demo mode · stored on this device</span></footer></div><div class="modal" id="modal" role="dialog" aria-modal="true"><div class="modal-box"><div class="modal-head"><h2 id="modalTitle"></h2><button id="closeModal" aria-label="Close">✕</button></div><div id="modalBody"></div></div></div><div class="toast" id="toast" role="status"></div><script>
 'use strict';
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const FIREBASE_CONFIG = {
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
   apiKey: "AIzaSyDqdB_udbLj2lDIiPMeBeCBuE9fOVzjL08",
   authDomain: "vpl-league-centre.firebaseapp.com",
   projectId: "vpl-league-centre",
@@ -14,7 +15,6 @@ const FIREBASE_CONFIG = {
   appId: "1:105389877710:web:6e44fad91d47cd434c639f",
   measurementId: "G-8MHQ4NSJH9"
 };
-
 const STORE='vpl-league-centre-v1';
 const $=id=>document.getElementById(id), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2), clone=v=>JSON.parse(JSON.stringify(v)), int=v=>Number.isSafeInteger(+v)&&+v>=0?+v:NaN;
 const sampleTeams=[['Lions','LIO','#9b602d',['Ayan','Rafi','Nabil','Sami']],['Falcons','FAL','#466bc5',['Imran','Tanim','Arif','Sohan']],['Titans','TIT','#6d48b3',['Jubair','Rayan','Hasan','Rakib']],['Warriors','WAR','#218678',['Fahim','Sakib','Nayeem','Tanvir']]].map((x,i)=>({id:'t'+i,name:x[0],short:x[1],color:x[2],players:x[3].map((name,j)=>({id:`p${i}${j}`,name}))}));
