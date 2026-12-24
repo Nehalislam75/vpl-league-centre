@@ -213,8 +213,6 @@ function playerTournamentStats(){
   for(const p of (t.players||[])){
    byPlayer[p.id]={
     id:p.id,name:p.name,team:t.name,matches:0,runs:0,wickets:0,
-    fifties:0,hundreds:0,threeWHauls:0,fiveWHauls:0,
-    battingBonusPoints:0,bowlingBonusPoints:0,
     battingPoints:0,bowlingPoints:0,totalPoints:0
    };
   }
@@ -226,45 +224,25 @@ function playerTournamentStats(){
    for(const pid of squadIds(m,tid)) if(byPlayer[pid]) appeared.add(pid);
   }
   for(const inning of m.innings){
-   // Sum each player's batting score within this innings before awarding milestones.
-   const inningsRuns=Object.create(null);
    for(const bat of (inning.bat||[])){
     const row=byPlayer[bat.id];
     if(!row)continue;
-    const runs=Number(bat.runs)||0;
-    row.runs+=runs;
-    inningsRuns[bat.id]=(inningsRuns[bat.id]||0)+runs;
+    row.runs+=Number(bat.runs)||0;
     appeared.add(bat.id);
    }
-   for(const [pid,score] of Object.entries(inningsRuns)){
-    const row=byPlayer[pid];
-    if(score>=100){row.hundreds++;row.battingBonusPoints+=10;}
-    else if(score>=50){row.fifties++;row.battingBonusPoints+=5;}
-   }
-
-   // Sum each player's wickets in this innings before awarding bowling milestones.
-   const inningsWickets=Object.create(null);
    for(const bowl of (inning.bowl||[])){
     const row=byPlayer[bowl.id];
     if(!row)continue;
-    const wickets=Number(bowl.wickets)||0;
-    row.wickets+=wickets;
-    inningsWickets[bowl.id]=(inningsWickets[bowl.id]||0)+wickets;
+    row.wickets+=Number(bowl.wickets)||0;
     appeared.add(bowl.id);
-   }
-   for(const [pid,count] of Object.entries(inningsWickets)){
-    const row=byPlayer[pid];
-    if(count>=5){row.fiveWHauls++;row.bowlingBonusPoints+=10;}
-    else if(count>=3){row.threeWHauls++;row.bowlingBonusPoints+=5;}
    }
   }
   for(const pid of appeared)byPlayer[pid].matches++;
  }
  return Object.values(byPlayer).map(row=>{
-   // One tournament-wide wicket value applies to every player's total wickets.
-   row.pointsPerWicket=totals.pointsPerWicket;
-   row.battingPoints=row.runs+row.battingBonusPoints;
-   row.bowlingPoints=(row.wickets*totals.pointsPerWicket)+row.bowlingBonusPoints;
+   // No milestone or extra bonus points: runs and wickets only.
+   row.battingPoints=row.runs;
+   row.bowlingPoints=row.wickets*totals.pointsPerWicket;
    row.totalPoints=row.battingPoints+row.bowlingPoints;
    return row;
   })
@@ -279,18 +257,16 @@ function playerOfTournamentPage(){
  const top=stats[0];
  const podium=stats.slice(0,3);
  return `${section('Player of the Tournament')}
- <section class="pot-hero"><div class="pot-kicker">VPL · Season award leaderboard</div><h2>PLAYER OF THE TOURNAMENT</h2><p>সব দলের পুরো টুর্নামেন্টের সম্পন্ন ম্যাচগুলোর মোট রান ও মোট পতিত উইকেট দিয়ে একবারই প্রতি উইকেটের পয়েন্ট নির্ধারণ হবে। এরপর খেলোয়াড়ের পুরো টুর্নামেন্টের রান, উইকেট এবং ইনিংসভিত্তিক বিশেষ বোনাস যোগ করে চূড়ান্ত পয়েন্ট হিসাব হবে।</p></section>
+ <section class="pot-hero"><div class="pot-kicker">VPL · Season award leaderboard</div><h2>PLAYER OF THE TOURNAMENT</h2><p>অতিরিক্ত কোনো বোনাস ছাড়াই খেলোয়াড়ের মোট রান এবং মোট উইকেটের ভিত্তিতে পয়েন্ট হিসাব হবে। সব দলের সম্পন্ন ম্যাচের মোট রান ও মোট পতিত উইকেট দিয়ে পুরো টুর্নামেন্টের জন্য প্রতি উইকেটের পয়েন্ট একবার নির্ধারণ করা হবে।</p></section>
  <div class="pot-formula-grid">
-  <div class="pot-formula"><small>ব্যাটিংয়ের মূল পয়েন্ট</small><b>প্রতি ১ রান = ১ পয়েন্ট</b><span>সব সম্পন্ন ম্যাচে খেলোয়াড়ের করা মোট রান সরাসরি যোগ হবে।</span></div>
-  <div class="pot-formula"><small>পুরো টুর্নামেন্টে প্রতি উইকেটের মূল্য</small><b>সব দলের মোট রান ÷ সব দলের মোট পতিত উইকেট = ${tournamentPointFormat(totals.pointsPerWicket)} পয়েন্ট</b><span>সব দলের সম্পন্ন ম্যাচের দুই ইনিংস একসঙ্গে গণনা হবে।</span></div>
-  <div class="pot-formula"><small>ব্যাটিং বোনাস · প্রতি ইনিংসে</small><b>৫০–৯৯ রান = +৫ · ১০০ বা বেশি = +১০</b><span>এক ইনিংসে ১০০ বা বেশি করলে +১০; এর সঙ্গে +৫ আলাদা করে যোগ হবে না।</span></div>
-  <div class="pot-formula"><small>বোলিং বোনাস · প্রতি ইনিংসে</small><b>৩–৪ উইকেট = +৫ · ৫ বা বেশি = +১০</b><span>এক ইনিংসে ৫ বা বেশি উইকেট নিলে +১০; এর সঙ্গে +৫ আলাদা করে যোগ হবে না।</span></div>
+  <div class="pot-formula"><small>ব্যাটিংয়ের পয়েন্ট</small><b>প্রতি ১ রান = ১ পয়েন্ট</b><span>সব সম্পন্ন ম্যাচে খেলোয়াড়ের করা মোট রান সরাসরি যোগ হবে।</span></div>
+  <div class="pot-formula"><small>বোলিংয়ের পয়েন্ট</small><b>মোট উইকেট × প্রতি উইকেটের মূল্য</b><span>সব দলের মোট রান ÷ সব দলের মোট পতিত উইকেট = ${tournamentPointFormat(totals.pointsPerWicket)} পয়েন্ট।</span></div>
  </div>
- <div class="notice"><b>চূড়ান্ত পয়েন্টের সূত্র:</b> মোট রান + ব্যাটিং বোনাস + (মোট উইকেট × পুরো টুর্নামেন্টের প্রতি-উইকেট পয়েন্ট) + বোলিং বোনাস। বোনাস শুধু কোনো ইনিংসে নির্ধারিত মাইলস্টোন অর্জন করলে যোগ হবে।</div>
+ <div class="notice"><b>চূড়ান্ত পয়েন্টের সূত্র:</b> মোট রান + (মোট উইকেট × পুরো টুর্নামেন্টের প্রতি-উইকেট পয়েন্ট)। ৫০/১০০ রান বা ৩/৫ উইকেটের জন্য কোনো অতিরিক্ত বোনাস যোগ হবে না।</div>
  <div class="notice">এখন পর্যন্ত গণনায়: সব দলের মোট রান <b>${Number(totals.totalRuns).toLocaleString('en-GB')}</b>, মোট পতিত উইকেট <b>${Number(totals.totalWickets).toLocaleString('en-GB')}</b> এবং প্রতি উইকেটের মূল্য <b>${tournamentPointFormat(totals.pointsPerWicket)} পয়েন্ট</b>। শুধু দুই ইনিংসসহ <b>সম্পন্ন ম্যাচ</b> গণনা করা হবে। কোনো ম্যাচের স্কোর পরিবর্তন হলে পুরো টুর্নামেন্টের অনুপাত ও Leaderboard স্বয়ংক্রিয়ভাবে নতুন করে হিসাব হবে।</div>
- ${top?`<div class="section-title"><h2>বর্তমান শীর্ষ পারফরমার</h2><span class="tag done">${completedMatches} ম্যাচের হিসাব</span></div><div class="pot-podium">${podium.map((p,i)=>`<article class="panel pot-player ${i===0?'first':''}"><div class="pot-rank">${i===0?'🏆 ১ম স্থান':i===1?'২য় স্থান':'৩য় স্থান'}</div><div class="pot-points">${tournamentPointFormat(p.totalPoints)} <span class="pot-mini">pts</span></div><div class="teamrow">${avatar(player(p.id),true)}<div style="min-width:0"><button class="profilebtn" data-act="profile" data-id="${esc(p.id)}"><b>${esc(p.name)}</b></button><div class="sub">${esc(p.team)}</div></div></div><div class="pot-mini spaced">${p.runs} রান · ${p.wickets} উইকেট<br>${p.fifties}টি ৫০ · ${p.hundreds}টি ১০০ · ${p.threeWHauls}টি ৩-উইকেট · ${p.fiveWHauls}টি ৫-উইকেট বোনাস</div></article>`).join('')}</div>`:`<div class="panel empty">এখনো কোনো সম্পন্ন ম্যাচের স্কোরকার্ড পাওয়া যায়নি। ফলাফল প্রকাশ হলে Player of the Tournament leaderboard তৈরি হবে।</div>`}
+ ${top?`<div class="section-title"><h2>বর্তমান শীর্ষ পারফরমার</h2><span class="tag done">${completedMatches} ম্যাচের হিসাব</span></div><div class="pot-podium">${podium.map((p,i)=>`<article class="panel pot-player ${i===0?'first':''}"><div class="pot-rank">${i===0?'🏆 ১ম স্থান':i===1?'২য় স্থান':'৩য় স্থান'}</div><div class="pot-points">${tournamentPointFormat(p.totalPoints)} <span class="pot-mini">pts</span></div><div class="teamrow">${avatar(player(p.id),true)}<div style="min-width:0"><button class="profilebtn" data-act="profile" data-id="${esc(p.id)}"><b>${esc(p.name)}</b></button><div class="sub">${esc(p.team)}</div></div></div><div class="pot-mini spaced">${p.runs} রান · ${p.wickets} উইকেট</div></article>`).join('')}</div>`:`<div class="panel empty">এখনো কোনো সম্পন্ন ম্যাচের স্কোরকার্ড পাওয়া যায়নি। ফলাফল প্রকাশ হলে Player of the Tournament leaderboard তৈরি হবে।</div>`}
  <div class="section-title"><h2>সম্পূর্ণ অলরাউন্ডার র‍্যাঙ্কিং</h2><span class="sub">মোট পয়েন্ট অনুযায়ী সাজানো</span></div>
- ${stats.length?`<div class="panel tablewrap pot-table"><table><thead><tr><th>#</th><th>Player</th><th>Team</th><th class="num">Matches</th><th class="num">Runs</th><th class="num">50s</th><th class="num">100s</th><th class="num">Wickets</th><th class="num">3W</th><th class="num">5W</th><th class="num">Batting pts</th><th class="num">Bowling pts</th><th class="num">Total pts</th></tr></thead><tbody>${stats.map((p,i)=>`<tr><td class="rank">${i+1}</td><td><button class="profilebtn" data-act="profile" data-id="${esc(p.id)}"><b>${esc(p.name)}</b></button></td><td>${esc(p.team)}</td><td class="num">${p.matches}</td><td class="num">${p.runs}</td><td class="num">${p.fifties}</td><td class="num">${p.hundreds}</td><td class="num">${p.wickets}</td><td class="num">${p.threeWHauls}</td><td class="num">${p.fiveWHauls}</td><td class="num">${tournamentPointFormat(p.battingPoints)}</td><td class="num">${tournamentPointFormat(p.bowlingPoints)}</td><td class="num pot-total">${tournamentPointFormat(p.totalPoints)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="panel empty">Leaderboard দেখানোর মতো কোনো খেলোয়াড়ের সম্পন্ন ম্যাচের পারফরম্যান্স এখনো নেই।</div>'}
+ ${stats.length?`<div class="panel tablewrap pot-table"><table><thead><tr><th>#</th><th>Player</th><th>Team</th><th class="num">Matches</th><th class="num">Runs</th><th class="num">Wickets</th><th class="num">Batting pts</th><th class="num">Bowling pts</th><th class="num">Total pts</th></tr></thead><tbody>${stats.map((p,i)=>`<tr><td class="rank">${i+1}</td><td><button class="profilebtn" data-act="profile" data-id="${esc(p.id)}"><b>${esc(p.name)}</b></button></td><td>${esc(p.team)}</td><td class="num">${p.matches}</td><td class="num">${p.runs}</td><td class="num">${p.wickets}</td><td class="num">${tournamentPointFormat(p.battingPoints)}</td><td class="num">${tournamentPointFormat(p.bowlingPoints)}</td><td class="num pot-total">${tournamentPointFormat(p.totalPoints)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="panel empty">Leaderboard দেখানোর মতো কোনো খেলোয়াড়ের সম্পন্ন ম্যাচের পারফরম্যান্স এখনো নেই।</div>'}
  <p class="pot-mini spaced">ম্যাচ গণনা: ${completedMatches}টি সম্পন্ন ম্যাচ। টিমের স্কোয়াডে থাকা খেলোয়াড়ের ম্যাচও গণনায় থাকবে; স্কোয়াড তথ্য না থাকলে স্কোরকার্ডে ব্যাটিং বা বোলিং করা খেলোয়াড়কে অংশগ্রহণকারী ধরা হবে।</p>`;
 }
 
