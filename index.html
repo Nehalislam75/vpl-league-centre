@@ -49,18 +49,25 @@ body.light .qual-e{color:#a51f35;background:#ff596b12;border-color:#d94b5c55}
 body.light .qual-race{color:#80520d;background:#ffcb701c;border-color:#c58b2e66}
 @media(max-width:600px){.qual-team-cell{min-width:175px;gap:7px}.qual-race-card{padding:15px}.qual-equation b{font-size:14px}}
 
-
 /* Player of the Tournament leaderboard */
 .pot-hero{position:relative;overflow:hidden;padding:24px;border:1px solid #ffffff20;border-radius:20px;background:radial-gradient(circle at 92% 12%,#ffcb7030,transparent 28%),linear-gradient(120deg,#172d48,#101c31 68%,#26364d);box-shadow:0 20px 55px #0004;margin:10px 0 16px;color:#f5f8ff}
 .pot-hero:after{content:"🏆";position:absolute;right:5%;top:50%;transform:translateY(-50%) rotate(-8deg);font-size:clamp(55px,9vw,105px);opacity:.16;pointer-events:none}
 .pot-kicker{color:#ffd27e;font-size:10px;letter-spacing:2px;font-weight:900;text-transform:uppercase}
 .pot-hero h2{font-size:clamp(24px,4vw,36px);margin:7px 0;letter-spacing:-1.2px}
 .pot-hero p{color:#c3d0e1;margin:0;max-width:760px}
-.pot-formula-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 18px}
+.pot-formula-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 18px}
 .pot-formula{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);min-width:0}
 .pot-formula small{display:block;color:var(--muted);font-size:10px;font-weight:850;letter-spacing:.6px;text-transform:uppercase;margin-bottom:6px}
 .pot-formula b{display:block;font-size:15px;line-height:1.45;color:var(--text)}
 .pot-formula span{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+.pot-milestone-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:12px 0 18px}
+.pot-milestone{padding:14px 15px;border:1px solid var(--line);border-radius:14px;background:var(--panel);min-width:0}
+.pot-milestone span{display:block;color:var(--muted);font-size:11px;font-weight:750}
+.pot-milestone strong{display:block;font-size:26px;line-height:1.15;margin-top:6px;color:var(--accent);font-variant-numeric:tabular-nums}
+.pot-milestone.gold strong{color:var(--gold)}
+.pot-milestone-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:12px 0 20px}
+.pot-milestone-card{padding:16px}
+.pot-milestone-card h3{font-size:15px;margin-bottom:10px}
 .pot-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 22px}
 .pot-player{padding:17px;position:relative;overflow:hidden;min-width:0}
 .pot-player.first{border-color:#ffcb7080;background:linear-gradient(145deg,#ffcb7015,var(--panel) 62%)}
@@ -71,14 +78,12 @@ body.light .qual-race{color:#80520d;background:#ffcb701c;border-color:#c58b2e66}
 .pot-table .pot-total{font-weight:950;color:var(--accent);font-variant-numeric:tabular-nums}
 .pot-table tr:first-child td{background:#a9f34c08}
 .pot-mini{font-size:11px;color:var(--muted);line-height:1.55}
+@media(max-width:1050px){.pot-milestone-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:900px){.pot-formula-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){.pot-formula-grid{grid-template-columns:1fr}.pot-podium{grid-template-columns:1fr}.pot-hero{padding:20px}.pot-hero:after{right:2%;opacity:.1}.pot-player .pot-points{font-size:25px}}
-
+@media(max-width:700px){.pot-formula-grid,.pot-milestone-grid{grid-template-columns:1fr}.pot-podium{grid-template-columns:1fr}.pot-hero{padding:20px}.pot-hero:after{right:2%;opacity:.1}.pot-player .pot-points{font-size:25px}}
 </style><meta name="google-site-verification" content="LdS66Yycjvar13W9mDgRji93HGexNfi1L_HK_Wd6BUI" /></head><body><div class="shell"><header class="top"><div class="brand"><div class="mark" id="brandMark">VPL</div><div><b>VATAPARA PREMIER LEAGUE</b><small>Official league centre · Cricket</small></div></div><div class="top-actions"><button id="theme" aria-label="Toggle light/dark theme">☀</button><button id="adminBtn">Admin ↗</button></div></header><nav class="nav" id="nav"></nav><main id="main"></main><footer class="footer"><span>© VPL · Vatapara Premier League</span><span id="connection">Demo mode · stored on this device</span></footer></div><div class="modal" id="modal" role="dialog" aria-modal="true"><div class="modal-box"><div class="modal-head"><h2 id="modalTitle"></h2><button id="closeModal" aria-label="Close">✕</button></div><div id="modalBody"></div></div></div><div class="toast" id="toast" role="status"></div>
 <script>
 'use strict';
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyCoe_0V8KLx-hofAHc6usrIvitdvBVyvP8",
   authDomain: "vpl-league-centre.firebaseapp.com",
@@ -118,17 +123,13 @@ function standings(){
    const winner=map[o.winner],loser=winner===a?b:a;
    winner.w++;loser.l++;winner.pts+=data.winPoints;
 
-   // Custom VPL NRR: apply a positive bonus to the winner
-   // and the same negative value to the opponent.
    const first=m.innings?.[0],second=m.innings?.[1];
    if(first&&second&&first.runs!==second.runs){
     let bonus=0;
     if(second.runs>first.runs){
-     // Chasing victory: 4 points for each wicket remaining out of 10.
      const wicketsInHand=Math.max(0,10-(second.wickets||0));
      bonus=wicketsInHand*4;
     }else{
-     // Defending victory: (target - opponent runs) - 1.
      const target=first.runs+1;
      bonus=Math.max(0,(target-second.runs)-1);
     }
@@ -199,12 +200,73 @@ function qualificationRacePanel(){
 }
 function leaderCards(limit=3,selected=cats.slice(0,4)){const stats=leaders();return `<div class="cards">${selected.map(cat=>{const [key,title,sub,group]=cat;let rows=rankRows(cat,stats),top=rows[0];return `<div class="panel leadercard ${group==='Bowling'?'bowling-leader':''}"><div class="eyebrow">${esc(sub)}</div><h3>${title}</h3>${top?`<div class="bigval">${statDisplay(top,key)}</div><div class="teamrow">${avatar(player(top.id))}<div><button class="profilebtn" data-act="profile" data-id="${esc(top.id)}"><b>${esc(top.name)}</b></button><div class="sub">${esc(top.team)}</div></div></div><div class="spaced">${rows.slice(1,limit).map((p,i)=>`<div class="leaderline"><span><small>${i+2}.</small> <button class="profilebtn" data-act="profile" data-id="${esc(p.id)}">${esc(p.name)}</button></span><b>${statDisplay(p,key)}</b></div>`).join('')}</div>`:'<div class="empty">No qualifying statistics yet</div>'}</div>`}).join('')}</div>`}
 function leaderboardPage(){const stats=leaders().sort((a,b)=>b.runs-a.runs||b.wickets-a.wickets);return `${section('Player leaderboards')}<div class="notice">League-stage rankings only · Qualifier, Eliminator, Semi-final and Final performances are excluded. Minimum 12 balls for rate rankings; batting average requires at least 2 innings and known dismissal status. Optional historical data is never treated as zero.</div><div class="pill-row spaced">${['Batting','Bowling','Participation','All statistics'].map(g=>`<button type="button" onclick="document.getElementById('${g.replace(' ','-')}').scrollIntoView({behavior:'smooth'})">${g}</button>`).join('')}</div>${['Batting','Bowling','Participation'].map(g=>`<div id="${g}">${section(g+' leaders')}${leaderCards(10,cats.filter(c=>c[3]===g))}</div>`).join('')}<div id="All-statistics">${section('All player statistics')}<div class="panel tablewrap"><table><thead><tr><th>Player</th><th>Team</th>${['Matches','Bat Inn','Runs','HS','4s','6s','Bat Avg','SR','Bowl Inn','Overs','Wickets','BBI','Economy','Bowl Avg','Bowl SR','Maidens','Dots'].map(x=>`<th class="num">${x}</th>`).join('')}</tr></thead><tbody>${stats.map(p=>`<tr><td><button class="profilebtn" data-act="profile" data-id="${esc(p.id)}">${esc(p.name)}</button></td><td>${esc(p.team)}</td>${['matches','innings','runs','highest','fours','sixes','batAvg','sr','bowlInnings','bowlBalls','wickets','bestW','economy','bowlAvg','bowlSR','maidens','dots'].map(k=>`<td class="num">${statDisplay(p,k)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;}
+
+function getTeamAchievementBonus(playerId) {
+    const playerTeam = data.teams.find(t =>
+        t.players.some(p => p.id === playerId)
+    );
+
+    if (!playerTeam) return 0;
+
+    const teamId = playerTeam.id;
+
+    // Final-এ উঠলে 10%
+    const reachedFinal = data.matches.some(m =>
+        m.stage === 'Final' &&
+        [m.a, m.b].includes(teamId)
+    );
+
+    if (reachedFinal) return 0.10;
+
+    // Qualifier, Eliminator অথবা Semi-final-এ উঠলে 5%
+    const reachedKnockout = data.matches.some(m =>
+        ['Qualifier', 'Eliminator', 'Semi-final'].includes(m.stage) &&
+        [m.a, m.b].includes(teamId)
+    );
+
+    if (reachedKnockout) return 0.05;
+
+    return 0;
+}
+
 function tournamentAwardTotals(){
- // One common wicket value for the entire tournament, across every team.
  const completed=data.matches.filter(m=>m.stage==='League'&&m.status==='complete'&&Array.isArray(m.innings)&&m.innings.length===2);
  const totalRuns=completed.reduce((sum,m)=>sum+m.innings.reduce((n,i)=>n+(Number(i.runs)||0),0),0);
  const totalWickets=completed.reduce((sum,m)=>sum+m.innings.reduce((n,i)=>n+(Number(i.wickets)||0),0),0);
- return {completedMatches:completed.length,totalRuns,totalWickets,pointsPerWicket:totalWickets>0?totalRuns/totalWickets:0};
+ let sixes=0,fours=0,fifties=0,hundreds=0;
+ const byPlayer=Object.create(null);
+ const ensure=id=>{
+  if(byPlayer[id])return byPlayer[id];
+  const info=player(id);
+  return byPlayer[id]={id,name:info.name,team:info.team,sixes:0,fours:0,fifties:0,hundreds:0};
+ };
+ for(const m of completed){
+  for(const inning of m.innings){
+   for(const bat of (inning.bat||[])){
+    const r=Number(bat.runs)||0,s=Number(bat.sixes)||0,f=Number(bat.fours)||0;
+    sixes+=s;fours+=f;
+    const isHundred=r>=100,isFifty=!isHundred&&r>=50;
+    if(isHundred)hundreds++;
+    else if(isFifty)fifties++;
+    if(s||f||isFifty||isHundred){
+     const row=ensure(bat.id);
+     row.sixes+=s;row.fours+=f;
+     if(isFifty)row.fifties++;
+     if(isHundred)row.hundreds++;
+    }
+   }
+  }
+ }
+ const list=Object.values(byPlayer);
+ return {
+  completedMatches:completed.length,totalRuns,totalWickets,
+  outs:totalWickets,sixes,fours,fifties,hundreds,
+  pointsPerWicket:totalWickets>0?totalRuns/totalWickets:0,
+  topSixes:list.filter(p=>p.sixes>0).sort((a,b)=>b.sixes-a.sixes||a.name.localeCompare(b.name)),
+  topFours:list.filter(p=>p.fours>0).sort((a,b)=>b.fours-a.fours||a.name.localeCompare(b.name)),
+  fiftyScorers:list.filter(p=>p.fifties>0).sort((a,b)=>b.fifties-a.fifties||a.name.localeCompare(b.name)),
+  hundredScorers:list.filter(p=>p.hundreds>0).sort((a,b)=>b.hundreds-a.hundreds||a.name.localeCompare(b.name))
+ };
 }
 function playerTournamentStats(){
  const totals=tournamentAwardTotals();
@@ -213,7 +275,7 @@ function playerTournamentStats(){
   for(const p of (t.players||[])){
    byPlayer[p.id]={
     id:p.id,name:p.name,team:t.name,matches:0,runs:0,wickets:0,
-    battingPoints:0,bowlingPoints:0,totalPoints:0
+    battingPoints:0,bowlingPoints:0,basePoints:0,bonusRate:0,bonusPoints:0,totalPoints:0
    };
   }
  }
@@ -240,16 +302,27 @@ function playerTournamentStats(){
   for(const pid of appeared)byPlayer[pid].matches++;
  }
  return Object.values(byPlayer).map(row=>{
-   // No milestone or extra bonus points: runs and wickets only.
-   row.battingPoints=row.runs;
-   row.bowlingPoints=row.wickets*totals.pointsPerWicket;
-   row.totalPoints=row.battingPoints+row.bowlingPoints;
+   const battingPoints=row.runs;
+   const bowlingPoints=row.wickets*totals.pointsPerWicket;
+   const basePoints=battingPoints+bowlingPoints;
+   const bonusRate=getTeamAchievementBonus(row.id);
+   const bonusPoints=basePoints*bonusRate;
+   const totalPoints=basePoints+bonusPoints;
+   row.battingPoints=battingPoints;
+   row.bowlingPoints=bowlingPoints;
+   row.basePoints=basePoints;
+   row.bonusRate=bonusRate;
+   row.bonusPoints=bonusPoints;
+   row.totalPoints=totalPoints;
    return row;
   })
   .filter(row=>row.matches>0||row.runs>0||row.wickets>0)
   .sort((a,b)=>b.totalPoints-a.totalPoints||b.runs-a.runs||b.wickets-a.wickets||a.name.localeCompare(b.name));
 }
 function tournamentPointFormat(value){return Number(value||0).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function milestoneListCard(title,rows,key,suffix){
+ return `<article class="panel pot-milestone-card"><h3>${title}</h3>${rows.length?rows.slice(0,10).map((p,i)=>`<div class="leaderline"><span><small>${i+1}.</small> <button class="profilebtn" data-act="profile" data-id="${esc(p.id)}">${esc(p.name)}</button> <small>(${esc(p.team)})</small></span><b>${p[key]} ${suffix}</b></div>`).join(''):'<div class="empty">কোনো রেকর্ড নেই</div>'}</article>`;
+}
 function playerOfTournamentPage(){
  const stats=playerTournamentStats();
  const totals=tournamentAwardTotals();
@@ -257,17 +330,32 @@ function playerOfTournamentPage(){
  const top=stats[0];
  const podium=stats.slice(0,3);
  return `${section('Player of the Tournament')}
- <section class="pot-hero"><div class="pot-kicker">VPL · Season award leaderboard</div><h2>PLAYER OF THE TOURNAMENT</h2><p>অতিরিক্ত কোনো বোনাস ছাড়াই খেলোয়াড়ের মোট রান এবং মোট উইকেটের ভিত্তিতে পয়েন্ট হিসাব হবে। সব দলের সম্পন্ন ম্যাচের মোট রান ও মোট পতিত উইকেট দিয়ে পুরো টুর্নামেন্টের জন্য প্রতি উইকেটের পয়েন্ট একবার নির্ধারণ করা হবে।</p></section>
+ <section class="pot-hero"><div class="pot-kicker">VPL · Season award leaderboard</div><h2>PLAYER OF THE TOURNAMENT</h2><p>খেলোয়াড়ের মোট রান ও মোট উইকেটের বেস পয়েন্টের সাথে দলের নকআউট/ফাইনাল অর্জনের বোনাস যুক্ত হয়ে চূড়ান্ত পয়েন্ট হিসাব হবে।</p></section>
  <div class="pot-formula-grid">
-  <div class="pot-formula"><small>ব্যাটিংয়ের পয়েন্ট</small><b>প্রতি ১ রান = ১ পয়েন্ট</b><span>সব সম্পন্ন ম্যাচে খেলোয়াড়ের করা মোট রান সরাসরি যোগ হবে।</span></div>
+  <div class="pot-formula"><small>ব্যাটিংয়ের পয়েন্ট</small><b>প্রতি ১ রান = ১ পয়েন্ট</b><span>সব সম্পন্ন লিগ ম্যাচে খেলোয়াড়ের করা মোট রান সরাসরি যোগ হবে।</span></div>
   <div class="pot-formula"><small>বোলিংয়ের পয়েন্ট</small><b>মোট উইকেট × প্রতি উইকেটের মূল্য</b><span>সব দলের মোট রান ÷ সব দলের মোট পতিত উইকেট = ${tournamentPointFormat(totals.pointsPerWicket)} পয়েন্ট।</span></div>
+  <div class="pot-formula"><small>দলের অর্জন বোনাস</small><b>নকআউট +৫% · ফাইনাল +১০%</b><span>Qualifier, Eliminator বা Semi-final-এ উঠলে ৫% এবং Final-এ উঠলে ১০% বোনাস।</span></div>
  </div>
- <div class="notice"><b>চূড়ান্ত পয়েন্টের সূত্র:</b> মোট রান + (মোট উইকেট × পুরো টুর্নামেন্টের প্রতি-উইকেট পয়েন্ট)। ৫০/১০০ রান বা ৩/৫ উইকেটের জন্য কোনো অতিরিক্ত বোনাস যোগ হবে না।</div>
- <div class="notice">এখন পর্যন্ত গণনায়: সব দলের মোট রান <b>${Number(totals.totalRuns).toLocaleString('en-GB')}</b>, মোট পতিত উইকেট <b>${Number(totals.totalWickets).toLocaleString('en-GB')}</b> এবং প্রতি উইকেটের মূল্য <b>${tournamentPointFormat(totals.pointsPerWicket)} পয়েন্ট</b>। শুধু দুই ইনিংসসহ <b>সম্পন্ন ম্যাচ</b> গণনা করা হবে। কোনো ম্যাচের স্কোর পরিবর্তন হলে পুরো টুর্নামেন্টের অনুপাত ও Leaderboard স্বয়ংক্রিয়ভাবে নতুন করে হিসাব হবে।</div>
- ${top?`<div class="section-title"><h2>বর্তমান শীর্ষ পারফরমার</h2><span class="tag done">${completedMatches} ম্যাচের হিসাব</span></div><div class="pot-podium">${podium.map((p,i)=>`<article class="panel pot-player ${i===0?'first':''}"><div class="pot-rank">${i===0?'🏆 ১ম স্থান':i===1?'২য় স্থান':'৩য় স্থান'}</div><div class="pot-points">${tournamentPointFormat(p.totalPoints)} <span class="pot-mini">pts</span></div><div class="teamrow">${avatar(player(p.id),true)}<div style="min-width:0"><button class="profilebtn" data-act="profile" data-id="${esc(p.id)}"><b>${esc(p.name)}</b></button><div class="sub">${esc(p.team)}</div></div></div><div class="pot-mini spaced">${p.runs} রান · ${p.wickets} উইকেট</div></article>`).join('')}</div>`:`<div class="panel empty">এখনো কোনো সম্পন্ন ম্যাচের স্কোরকার্ড পাওয়া যায়নি। ফলাফল প্রকাশ হলে Player of the Tournament leaderboard তৈরি হবে।</div>`}
+ <div class="section-title"><h2>পুরো টুর্নামেন্টের হিসাব</h2><span class="sub">সম্পন্ন লিগ ম্যাচ অনুযায়ী</span></div>
+ <div class="pot-milestone-grid">
+  <div class="pot-milestone"><span>মোট ছক্কা (6s)</span><strong>${totals.sixes}</strong></div>
+  <div class="pot-milestone"><span>মোট চার (4s)</span><strong>${totals.fours}</strong></div>
+  <div class="pot-milestone"><span>মোট আউট (Wickets)</span><strong>${totals.outs}</strong></div>
+  <div class="pot-milestone gold"><span>মোট ফিফটি (50s)</span><strong>${totals.fifties}</strong></div>
+  <div class="pot-milestone gold"><span>মোট সেঞ্চুরি (100s)</span><strong>${totals.hundreds}</strong></div>
+ </div>
+ <div class="pot-milestone-list">
+  ${milestoneListCard('ছক্কার তালিকা (6s)',totals.topSixes,'sixes','6s')}
+  ${milestoneListCard('চারের তালিকা (4s)',totals.topFours,'fours','4s')}
+  ${milestoneListCard('ফিফটির তালিকা (50s)',totals.fiftyScorers,'fifties','50s')}
+  ${milestoneListCard('সেঞ্চুরির তালিকা (100s)',totals.hundredScorers,'hundreds','100s')}
+ </div>
+ <div class="notice"><b>চূড়ান্ত পয়েন্টের সূত্র:</b> Base Points = Runs + (Wickets × প্রতি-উইকেট পয়েন্ট) · Bonus = Base Points × Team Achievement Bonus · Total Points = Base Points + Bonus।</div>
+ <div class="notice">এখন পর্যন্ত গণনায়: সব দলের মোট রান <b>${Number(totals.totalRuns).toLocaleString('en-GB')}</b>, মোট পতিত উইকেট <b>${Number(totals.totalWickets).toLocaleString('en-GB')}</b> এবং প্রতি উইকেটের মূল্য <b>${tournamentPointFormat(totals.pointsPerWicket)} পয়েন্ট</b>। শুধু দুই ইনিংসসহ <b>সম্পন্ন লিগ ম্যাচ</b> বেস পয়েন্টে গণনা করা হবে।</div>
+ ${top?`<div class="section-title"><h2>বর্তমান শীর্ষ পারফরমার</h2><span class="tag done">${completedMatches} ম্যাচের হিসাব</span></div><div class="pot-podium">${podium.map((p,i)=>`<article class="panel pot-player ${i===0?'first':''}"><div class="pot-rank">${i===0?'🏆 ১ম স্থান':i===1?'২য় স্থান':'৩য় স্থান'}</div><div class="pot-points">${tournamentPointFormat(p.totalPoints)} <span class="pot-mini">pts</span></div><div class="teamrow">${avatar(player(p.id),true)}<div style="min-width:0"><button class="profilebtn" data-act="profile" data-id="${esc(p.id)}"><b>${esc(p.name)}</b></button><div class="sub">${esc(p.team)}</div></div></div><div class="pot-mini spaced">${p.runs} রান · ${p.wickets} উইকেট${p.bonusRate?` · +${Math.round(p.bonusRate*100)}% বোনাস`:''}</div></article>`).join('')}</div>`:`<div class="panel empty">এখনো কোনো সম্পন্ন ম্যাচের স্কোরকার্ড পাওয়া যায়নি। ফলাফল প্রকাশ হলে Player of the Tournament leaderboard তৈরি হবে।</div>`}
  <div class="section-title"><h2>সম্পূর্ণ অলরাউন্ডার র‍্যাঙ্কিং</h2><span class="sub">মোট পয়েন্ট অনুযায়ী সাজানো</span></div>
- ${stats.length?`<div class="panel tablewrap pot-table"><table><thead><tr><th>#</th><th>Player</th><th>Team</th><th class="num">Matches</th><th class="num">Runs</th><th class="num">Wickets</th><th class="num">Batting pts</th><th class="num">Bowling pts</th><th class="num">Total pts</th></tr></thead><tbody>${stats.map((p,i)=>`<tr><td class="rank">${i+1}</td><td><button class="profilebtn" data-act="profile" data-id="${esc(p.id)}"><b>${esc(p.name)}</b></button></td><td>${esc(p.team)}</td><td class="num">${p.matches}</td><td class="num">${p.runs}</td><td class="num">${p.wickets}</td><td class="num">${tournamentPointFormat(p.battingPoints)}</td><td class="num">${tournamentPointFormat(p.bowlingPoints)}</td><td class="num pot-total">${tournamentPointFormat(p.totalPoints)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="panel empty">Leaderboard দেখানোর মতো কোনো খেলোয়াড়ের সম্পন্ন ম্যাচের পারফরম্যান্স এখনো নেই।</div>'}
- <p class="pot-mini spaced">ম্যাচ গণনা: ${completedMatches}টি সম্পন্ন ম্যাচ। টিমের স্কোয়াডে থাকা খেলোয়াড়ের ম্যাচও গণনায় থাকবে; স্কোয়াড তথ্য না থাকলে স্কোরকার্ডে ব্যাটিং বা বোলিং করা খেলোয়াড়কে অংশগ্রহণকারী ধরা হবে।</p>`;
+ ${stats.length?`<div class="panel tablewrap pot-table"><table><thead><tr><th>#</th><th>Player</th><th>Team</th><th class="num">Matches</th><th class="num">Runs</th><th class="num">Wickets</th><th class="num">Base pts</th><th class="num">Bonus</th><th class="num">Total pts</th></tr></thead><tbody>${stats.map((p,i)=>`<tr><td class="rank">${i+1}</td><td><button class="profilebtn" data-act="profile" data-id="${esc(p.id)}"><b>${esc(p.name)}</b></button></td><td>${esc(p.team)}</td><td class="num">${p.matches}</td><td class="num">${p.runs}</td><td class="num">${p.wickets}</td><td class="num">${tournamentPointFormat(p.basePoints)}</td><td class="num">${p.bonusRate?`+${tournamentPointFormat(p.bonusPoints)} (${Math.round(p.bonusRate*100)}%)`:'0.00'}</td><td class="num pot-total">${tournamentPointFormat(p.totalPoints)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="panel empty">Leaderboard দেখানোর মতো কোনো খেলোয়াড়ের সম্পন্ন ম্যাচের পারফরম্যান্স এখনো নেই।</div>'}
+ <p class="pot-mini spaced">ম্যাচ গণনা: ${completedMatches}টি সম্পন্ন লিগ ম্যাচ। টিমের স্কোয়াডে থাকা খেলোয়াড়ের ম্যাচও গণনায় থাকবে; স্কোয়াড তথ্য না থাকলে স্কোরকার্ডে ব্যাটিং বা বোলিং করা খেলোয়াড়কে অংশগ্রহণকারী ধরা হবে।</p>`;
 }
 
 function matchCard(m){let o=outcome(m),s=id=>{let i=m.innings?.find(x=>x.team===id);return i?`${i.runs}/${i.wickets} <small class="muted">(${ov(i.balls)})</small>`:'—'};return `<article class="panel"><div class="match-meta"><span>${esc(m.stage)} · ${esc(m.venue)}</span><span class="tag ${m.status==='complete'?'done':''}">${m.status==='complete'?'Final':m.status==='nr'?'No result':'Upcoming'}</span></div><div class="score">${teamLabel(m.a)}<span>${s(m.a)}</span></div><div class="score">${teamLabel(m.b)}<span>${s(m.b)}</span></div><div class="sub">${esc(fmtDate(m.date))} · ${m.overs} overs</div><div class="match-result">${esc(o.text)}</div>${m.status==='complete'?`<button class="small" data-act="view" data-id="${esc(m.id)}">Full scorecard ↗</button>`:''}</article>`}
@@ -287,7 +375,7 @@ function freezeLegacySquads(d){return d}
 function squadIds(m,tid){if(m.squads?.[tid])return m.squads[tid];if(m.status==='complete'){const ids=new Set((m.innings||[]).filter(i=>i.team===tid).flatMap(i=>[...(i.bat||[]),...(i.bowl||[])].map(p=>p.id)));return [...ids]}return (team(tid)?.players||[]).map(p=>p.id)}
 function matchPlayers(m,tid){const roster=team(tid)?.players||[];if(m.status!=='complete'&&!m.squads?.[tid])return roster;const ids=squadIds(m,tid);return roster.filter(p=>ids.includes(p.id))}
 function teamsPage(){return `${section('Teams & squads')}<div class="cards">${data.teams.map(t=>`<div class="panel teamprofile">${photoSafe(t.photo)?`<img class="teamcover" src="${esc(t.photo)}" alt="${esc(t.name)} team photo">`:''}<div class="teamrow">${crest(t,true)}<div><h3>${esc(t.name)}</h3><div class="sub">${t.players.length} players${t.captain?' · Captain: '+esc(t.players.find(p=>p.id===t.captain)?.name||'—'):''}</div><div class="sub">${esc(t.manager||'')}</div></div></div><div class="spaced">${t.players.map(p=>`<div class="profilecard">${avatar(p)}<button class="profilebtn" data-act="profile" data-id="${esc(p.id)}"><b>${esc(p.name)}</b><div class="sub">${esc(p.role||'Player')}${p.number!==undefined&&p.number!==''?' · #'+esc(p.number):''}</div></button>${t.captain===p.id?'<span class="tag">C</span>':''}</div>`).join('')}</div></div>`).join('')||'<div class="empty">No teams yet</div>'}</div>`}
-function playerProfile(id){const p=player(id),st=leaders().find(x=>x.id===id)||{};openModal('Player profile',`<div class="teamrow">${avatar(p,true)}<div><h2>${esc(p.name)}</h2><div class="sub">${esc(p.team)} · ${esc(p.role||'Player')} · ${p.number!==undefined&&p.number!==''?'#'+esc(p.number):'—'}</div><div class="sub">${esc(p.batting||'')} ${esc(p.bowling||'')}</div></div></div><div class="metrics">${[['Matches',st.matches],['Batting innings',st.innings],['Runs',st.runs],['Wickets',st.wickets],['Bowling innings',st.bowlInnings],['Sixes',st.sixes],['Fours',st.fours],['Highest score',st.highest],['Batting average',statDisplay(st,'batAvg')],['Batting strike rate',statDisplay(st,'sr')],['30s',st.thirties],['50s',st.fifties],['100s',st.hundreds],['Best bowling',statDisplay(st,'bestW')],['Economy',statDisplay(st,'economy')],['Bowling average',statDisplay(st,'bowlAvg')],['Bowling strike rate',statDisplay(st,'bowlSR')],['Overs bowled',statDisplay(st,'bowlBalls')],['Maidens',statDisplay(st,'maidens')],['Dot balls',statDisplay(st,'dots')]].map(([k,v])=>`<div class="metric"><strong>${v||0}</strong><span>${k}</span></div>`).join('')}</div><h3>Match history</h3>${data.matches.filter(m=>m.status==='complete'&&[m.a,m.b].some(t=>squadIds(m,t).includes(id))).map(m=>`<div class="profilecard"><div style="flex:1"><b>${esc(team(m.a)?.short)} vs ${esc(team(m.b)?.short)}</b><div class="sub">${esc(fmtDate(m.date))} · ${esc(outcome(m).text)}</div></div><button class="small" data-act="view" data-id="${esc(m.id)}">Scorecard</button></div>`).join('')||'<p class="sub">No matches yet.</p>'}`)}
+function playerProfile(id){const p=player(id),st=leaders().find(x=>x.id===id)||{};openModal('Player profile',`<div class="teamrow">${avatar(p,true)}<div><h2>${esc(p.name)}</h2><div class="sub">${esc(p.team)} · ${esc(p.role||'Player')} · ${p.number!==undefined&&p.number!==''?'#'+esc(p.number):'—'}</div><div class="sub">${esc(p.batting||'')} ${esc(p.bowling||'')}</div></div></div><div class="metrics">${[['Matches',st.matches],['Batting innings',st.innings],['Runs',st.runs],['Wickets',st.wickets],['Bowling innings',st.bowlInnings],['Sixes',st.sixes],['Fours',st.fours],['Highest score',st.highest],['Batting average',statDisplay(st,'batAvg')],['Batting strike rate',statDisplay(st,'sr')],['30s',st.thirties],['50s',st.fifties],['100s',st.hundreds],['Best bowling',statDisplay(st,'bestW')],['Economy',statDisplay(st,'economy')],['Bowling average',statDisplay(st,'bowlAvg')],['Bowling strike rate',statDisplay(st,'bowlSR')],['Overs bowled',st.bowlBalls],['Maidens',st.maidens],['Dot balls',st.dots]].map(([k,v])=>`<div class="metric"><strong>${v||0}</strong><span>${k}</span></div>`).join('')}</div><h3>Match history</h3>${data.matches.filter(m=>m.status==='complete'&&[m.a,m.b].some(t=>squadIds(m,t).includes(id))).map(m=>`<div class="profilecard"><div style="flex:1"><b>${esc(team(m.a)?.short)} vs ${esc(team(m.b)?.short)}</b><div class="sub">${esc(fmtDate(m.date))} · ${esc(outcome(m).text)}</div></div><button class="small" data-act="view" data-id="${esc(m.id)}">Scorecard</button></div>`).join('')||'<p class="sub">No matches yet.</p>'}`)}
 
 function field(label,id,content){return `<div class="field"><label for="${id}">${label}</label>${content}</div>`}const inp=(id,type,val='',extra='')=>`<input id="${id}" type="${type}" value="${esc(val)}" ${extra}>`;function select(id,opts,chosen){return `<select id="${id}">${opts.map(([v,l])=>`<option value="${esc(v)}" ${v===chosen?'selected':''}>${esc(l)}</option>`).join('')}</select>`}function openModal(title,html){editorRevision=revision;$('modalTitle').textContent=title;$('modalBody').innerHTML=html;$('modal').classList.add('open');$('closeModal').focus()}function closeModal(){$('modal').classList.remove('open');$('modalBody').innerHTML=''}$('closeModal').onclick=closeModal;$('modal').onclick=e=>{if(e.target===$('modal'))closeModal()};document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});let toastTimer;function toast(msg,error=false){$('toast').textContent=msg;$('toast').className='toast'+(error?' error':'');$('toast').style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.display='none',4500)}
 function adminPage(){if(!admin)return `<div class="panel"><h2>Admin sign in</h2><p class="muted">${FIREBASE_CONFIG?'Sign in using an authorized Firebase admin account.':'Local demo only. No real authentication or public sharing.'}</p>${FIREBASE_CONFIG?`<form id="loginForm" class="form-grid">${field('Email','email',inp('email','email','','required'))}${field('Password','password',inp('password','password','','required'))}<div class="full"><button class="primary">Sign in</button></div></form>`:'<button class="primary" data-act="demoAdmin">Enter demo admin</button>'}</div>`;return `${section('Admin workspace')}<div class="notice">${FIREBASE_CONFIG?'Authenticated admin · changes publish to shared database.':'DEMO ADMIN · changes stay in this browser only. Firebase setup is required for a shared website.'}</div><div class="toolbar"><button class="primary" data-act="teamEdit">+ Add team</button><button data-act="fixtureEdit">+ Create fixture</button><button data-act="settings">Season settings</button><button data-act="export">Export JSON</button>${!FIREBASE_CONFIG?'<button class="danger" data-act="reset">Reset demo / start empty</button>':'<button data-act="logout">Sign out</button>'}</div><div class="admin-grid"><div class="panel"><h3>Team management</h3><div class="tablewrap"><table><tbody>${data.teams.map(t=>`<tr><td>${teamLabel(t.id)}</td><td>${t.players.length} players</td><td><button class="small" data-act="teamEdit" data-id="${esc(t.id)}">Edit</button> <button class="small danger" data-act="deleteTeam" data-id="${esc(t.id)}">Delete</button></td></tr>`).join('')}</tbody></table></div></div><div class="panel"><h3>Match management</h3><div class="tablewrap"><table><tbody>${data.matches.map(m=>`<tr><td><b>${esc(team(m.a)?.short)} vs ${esc(team(m.b)?.short)}</b><div class="sub">${esc(m.status)} · ${esc(fmtDate(m.date))}</div></td><td><button class="small primary" data-act="scoreEdit" data-id="${esc(m.id)}">${m.status==='complete'?'Edit score':'Scorecard'}</button> <button class="small" data-act="fixtureEdit" data-id="${esc(m.id)}">Edit</button> <button class="small danger" data-act="deleteMatch" data-id="${esc(m.id)}">Delete</button></td></tr>`).join('')}</tbody></table></div></div></div>`}
@@ -295,7 +383,7 @@ function searchLeague(query){const q=query.trim().toLocaleLowerCase();if(!q)retu
 document.addEventListener('input',e=>{if(e.target.id!=='globalSearch')return;const box=$('searchResults'),q=e.target.value,items=searchLeague(q);if(!q.trim()){box.classList.remove('open');box.innerHTML='';return}box.innerHTML=items.length?items.map(x=>`<div class="search-result"><div><b>${esc(x.title)}</b><br><small>${esc(x.detail)}</small></div><button class="small" data-act="${x.type==='player'?'profile':'teamSearch'}" data-id="${esc(x.id)}">View ↗</button></div>`).join(''):'<div class="empty">No matching player or team found.</div>';box.classList.add('open')});
 function updatedThrough(scope){const eligible=data.matches.filter(m=>m.status==='complete'&&m.stage==='League'&&m.date);if(!eligible.length)return 'এখনো কোনো ম্যাচের ফলাফল যোগ হয়নি';const latest=eligible.sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];const dt=new Date(latest.date+'+06:00');return Number.isNaN(dt.getTime())?String(latest.date):new Intl.DateTimeFormat('bn-BD',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Dhaka'}).format(dt)}
 function sectionDashboard(title,subtitle,stats=[]){const logo=photoSafe(data.logo)?`<img class="dash-logo" src="${esc(data.logo)}" alt="VPL logo">`:'';const updateLine=page==='Points Table'?`<div class="updated-through">সর্বশেষ আপডেট: <b>${esc(updatedThrough('points'))}</b></div>`:page==='Leaderboards'?`<div class="updated-through">সর্বশেষ পরিসংখ্যান আপডেট: <b>${esc(updatedThrough('stats'))}</b></div>`:'';return `<section class="dashboard-head"><div class="dash-copy"><div class="eyebrow">VATAPARA PREMIER LEAGUE · ${esc(data.season||'Season')}</div><h1>${title}</h1><p>${subtitle}</p>${updateLine}</div>${logo}</section>${stats.length?`<div class="dash-stats">${stats.map(([v,l])=>`<div class="dash-stat"><span>${l}</span><b>${v}</b></div>`).join('')}</div>`:''}`}
-function pageDashboard(){const played=data.matches.filter(m=>m.status!=='scheduled').length,upcoming=data.matches.filter(m=>m.status==='scheduled').length,players=data.teams.reduce((n,t)=>n+t.players.length,0);if(page==='Player of Tournament'){const ranked=playerTournamentStats().length,totals=tournamentAwardTotals();return sectionDashboard('PLAYER OF THE TOURNAMENT','An all-round performance ranking using one tournament-wide wicket value.',[[ranked,'Ranked players'],[totals.completedMatches,'Completed matches'],['১ রান = ১ পয়েন্ট','Batting rule'],[tournamentPointFormat(totals.pointsPerWicket)+' পয়েন্ট','প্রতি উইকেট']]);}if(page==='Fixtures')return sectionDashboard('MATCH CENTRE','Fixtures, match schedules and completed results — all in one place.',[[data.matches.length,'Total fixtures'],[upcoming,'Upcoming'],[played,'Played / results'],[data.overs+' overs','Default format']]);if(page==='Points Table')return sectionDashboard('LEAGUE STANDINGS','Track every team, match point and custom VPL NRR movement.',[[data.teams.length,'Teams'],[data.matches.filter(m=>m.status==='complete').length,'Completed'],[data.winPoints,'Win points'],['VPL NRR','Ranking metric']]);if(page==='Leaderboards')return sectionDashboard('PLAYER LEADERBOARDS','The season’s top performers across batting and bowling.',[[players,'Players'],[data.matches.filter(m=>m.stage==='League'&&m.status==='complete').length,'League matches counted'],['Runs','Batting'],['Wickets','Bowling']]);if(page==='Teams')return sectionDashboard('TEAM HUB','Explore every club, squad, captain and player profile.',[[data.teams.length,'Teams'],[players,'Registered players'],[data.matches.length,'Fixtures'],['Squads','Team profiles']]);if(page==='Admin')return sectionDashboard('CONTROL ROOM','Manage tournament identity, teams, fixtures, scorecards and season settings.',[[data.teams.length,'Teams'],[players,'Players'],[data.matches.length,'Fixtures'],['Admin','Workspace']]);return ''}
+function pageDashboard(){const played=data.matches.filter(m=>m.status!=='scheduled').length,upcoming=data.matches.filter(m=>m.status==='scheduled').length,players=data.teams.reduce((n,t)=>n+t.players.length,0);if(page==='Player of Tournament'){const ranked=playerTournamentStats().length,totals=tournamentAwardTotals();return sectionDashboard('PLAYER OF THE TOURNAMENT','An all-round performance ranking with knockout & final team bonuses.',[[ranked,'Ranked players'],[totals.completedMatches,'Completed matches'],['১ রান = ১ পয়েন্ট','Batting rule'],[tournamentPointFormat(totals.pointsPerWicket)+' পয়েন্ট','প্রতি উইকেট']]);}if(page==='Fixtures')return sectionDashboard('MATCH CENTRE','Fixtures, match schedules and completed results — all in one place.',[[data.matches.length,'Total fixtures'],[upcoming,'Upcoming'],[played,'Played / results'],[data.overs+' overs','Default format']]);if(page==='Points Table')return sectionDashboard('LEAGUE STANDINGS','Track every team, match point and custom VPL NRR movement.',[[data.teams.length,'Teams'],[data.matches.filter(m=>m.status==='complete').length,'Completed'],[data.winPoints,'Win points'],['VPL NRR','Ranking metric']]);if(page==='Leaderboards')return sectionDashboard('PLAYER LEADERBOARDS','The season’s top performers across batting and bowling.',[[players,'Players'],[data.matches.filter(m=>m.stage==='League'&&m.status==='complete').length,'League matches counted'],['Runs','Batting'],['Wickets','Bowling']]);if(page==='Teams')return sectionDashboard('TEAM HUB','Explore every club, squad, captain and player profile.',[[data.teams.length,'Teams'],[players,'Registered players'],[data.matches.length,'Fixtures'],['Squads','Team profiles']]);if(page==='Admin')return sectionDashboard('CONTROL ROOM','Manage tournament identity, teams, fixtures, scorecards and season settings.',[[data.teams.length,'Teams'],[players,'Players'],[data.matches.length,'Fixtures'],['Admin','Workspace']]);return ''}
 function playerOfTournamentPublic(){return data.matches.some(m=>m.stage==='Final'&&m.status==='complete'&&Array.isArray(m.innings)&&m.innings.length===2)}
 function canViewPlayerOfTournament(){return admin||playerOfTournamentPublic()}
 function render(){if(page==='Player of Tournament'&&!canViewPlayerOfTournament())page='Overview';const pages=['Overview','Fixtures','Points Table','Leaderboards',...(canViewPlayerOfTournament()?['Player of Tournament']:[]),'Teams',...(page==='Admin'?['Admin']:[])];$('nav').innerHTML=pages.map(x=>`<button data-page="${x}" class="${page===x?'active':''}">${x}</button>`).join('');$('connection').textContent=FIREBASE_CONFIG?(ready?'Shared Firebase database · Spark':loadError?'Firebase unavailable':'Connecting to Firebase…'):'Demo mode · stored on this device';if(!ready){$('main').innerHTML=`<div class="panel"><h2>${loadError?'Connection unavailable':'Connecting…'}</h2><p class="muted">${esc(loadError||'Loading the tournament database.')}</p></div>`;return}let html=page==='Overview'?overview():page==='Fixtures'?fixtures():page==='Points Table'?`${section('Points table')}<div class="panel">${tableStandings()}<p class="sub">Win ${data.winPoints} · Tie ${data.tiePoints} · No result ${data.nrPoints} · Loss 0. Custom VPL NRR: chasing win = wickets remaining × 4; defending win = run margin; the opponent receives the same negative value. Ties and no-results do not change NRR. League matches only; ranked by points, VPL NRR, then wins.</p></div>${qualificationRacePanel()}`:page==='Leaderboards'?leaderboardPage():page==='Player of Tournament'?playerOfTournamentPage():page==='Teams'?teamsPage():adminPage();$('main').innerHTML=`<div class="global-tools"><div class="search-wrap"><input id="globalSearch" class="global-search" type="search" placeholder="Search player name, team name, role…" autocomplete="off" aria-label="Search players and teams"><div id="searchResults" class="search-results"></div></div></div>${pageDashboard()}${html}`;const mark=$('brandMark');if(mark)mark.innerHTML=photoSafe(data.logo)?`<img src="${esc(data.logo)}" alt="VPL">`:'VPL';document.body.style.setProperty('--vpl-logo',photoSafe(data.logo)?`url("${data.logo}")`:'none');}
@@ -318,11 +406,9 @@ function viewScore(id){let m=data.matches.find(x=>x.id===id);if(!m?.innings)retu
 function settings(){openModal('Season settings',`<form id="settingsForm" class="form-grid">${field('Season name','sn',inp('sn','text',data.season,'required maxlength="80"'))}<div class="field full"><label>Tournament logo · Used across every page</label><div class="logo-uploader">${photoSafe(data.logo)?`<img id="logoPreview" class="logo-preview" src="${esc(data.logo)}" alt="Logo preview">`:'<div id="logoPreview" class="logo-preview" style="display:grid;place-items:center;color:#111;font-weight:900">VPL</div>'}<div><input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp"><small class="sub">PNG / JPG / WEBP · Square or transparent logo recommended</small><div class="toolbar"><button type="button" class="small" id="removeLogo">Remove logo</button></div></div></div></div>${field('Default overs','so',inp('so','number',data.overs,'required min="1" max="50"'))}${field('Win points','sw',inp('sw','number',data.winPoints,'required min="0" max="20"'))}${field('Tie points','st',inp('st','number',data.tiePoints,'required min="0" max="20"'))}${field('No-result points','sr',inp('sr','number',data.nrPoints,'required min="0" max="20"'))}<div class="full"><button class="primary">Save settings</button></div></form>`);let newLogo=data.logo||'';$('logoFile').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;if(!/^image\/(png|jpeg|webp)$/.test(f.type))return toast('Choose a PNG, JPG or WEBP logo.',true);try{const img=new Image(),url=URL.createObjectURL(f);img.onload=()=>{const c=document.createElement('canvas'),scale=Math.min(1,700/Math.max(img.width,img.height));c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);newLogo=c.toDataURL('image/jpeg',.72);$('logoPreview').outerHTML=`<img id="logoPreview" class="logo-preview" src="${newLogo}" alt="Logo preview">`;URL.revokeObjectURL(url)};img.onerror=()=>{URL.revokeObjectURL(url);toast('Could not read this logo image.',true)};img.src=url}catch(err){toast('Logo upload failed.',true)}};$('removeLogo').onclick=()=>{newLogo='';$('logoPreview').outerHTML='<div id="logoPreview" class="logo-preview" style="display:grid;place-items:center;color:#111;font-weight:900">VPL</div>'};$('settingsForm').onsubmit=e=>{e.preventDefault();let d=clone(data);Object.assign(d,{season:$('sn').value.trim(),overs:int($('so').value),winPoints:int($('sw').value),tiePoints:int($('st').value),nrPoints:int($('sr').value),logo:newLogo});if(newLogo.length>220000)return toast('Logo file is too large. Use a smaller image.',true);save(d,'Season settings saved')}}
 function exportData(){let a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.href=url;a.download='vpl-season-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 
-
 document.addEventListener('click',async e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.page)return go(b.dataset.page);if(b.dataset.filter){filter=b.dataset.filter;return render()}let act=b.dataset.act,id=b.dataset.id;if(!act)return;if(act==='teamSearch'){const t=team(id);if(!t)return;go('Teams');setTimeout(()=>{const cards=[...document.querySelectorAll('.teamprofile')];const target=cards.find(el=>el.innerText.includes(t.name));target?.scrollIntoView({behavior:'smooth',block:'center'});},80);return}if(act==='view')return viewScore(id);if(act==='profile')return playerProfile(id);if(act==='demoAdmin'&&!FIREBASE_CONFIG){admin=true;return render()}if(!admin)return;let d=clone(data);switch(act){case'teamEdit':return teamEdit(id);case'fixtureEdit':return fixtureEdit(id);case'scoreEdit':return scoreEdit(id);case'squadEdit':return squadEdit(id);case'removePhoto':{let el=b.closest('[data-photo]');if(el&&!el.dataset.loading)previewPhoto(el,'');return;}case'addPlayer':$('roster').insertAdjacentHTML('beforeend',rosterRow());return;case'removePlayer':b.closest('.roster').remove();return;case'settings':return settings();case'export':return exportData();case'deleteTeam':if(d.matches.some(m=>m.a===id||m.b===id))return toast('Delete linked fixtures before deleting this team.',true);if(confirm('Delete this team?')){d.teams=d.teams.filter(t=>t.id!==id);return save(d,'Team deleted')}return;case'deleteMatch':if(confirm('Delete match and remove its statistics?')){d.matches=d.matches.filter(m=>m.id!==id);return save(d,'Match deleted; statistics recalculated')}return;case'noResult':case'clearScore':if(confirm('Replace the current result and remove its player statistics?')){d.matches=d.matches.map(m=>{if(m.id!==id)return m;delete m.innings;delete m.tieWinner;m.status=act==='noResult'?'nr':'scheduled';return m});return save(d,'Match updated; statistics recalculated')}return;case'reset':if(FIREBASE_CONFIG)return;if(confirm('Replace all local data with an empty season? Export a backup first.'))return save({...demo(),season:'Season 13',teams:[],matches:[]},'Empty season created');return;case'logout':if(remote)await remote.logout();admin=false;return render()}});
 document.addEventListener('submit',async e=>{if(e.target.id!=='loginForm')return;e.preventDefault();try{await remote.login($('email').value,$('password').value)}catch(err){toast('Sign in failed: '+err.message,true)}});$('adminBtn').onclick=()=>go('Admin');$('theme').onclick=()=>{document.body.classList.toggle('light');localStorage.setItem('vpl-theme',document.body.classList.contains('light')?'light':'dark');$('theme').textContent=document.body.classList.contains('light')?'☾':'☀'};try{if(localStorage.getItem('vpl-theme')==='light'){document.body.classList.add('light');$('theme').textContent='☾'}}catch(e){}
 render();
-// Firebase is optional. Firebase mode never loads the sample dataset.
 async function connectFirebase(){try{const appMod=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),authMod=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js'),dbMod=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js');const app=appMod.initializeApp(FIREBASE_CONFIG),auth=authMod.getAuth(app),db=dbMod.getFirestore(app),ref=dbMod.doc(db,'vpl_league','current');data={season:'Season 13',overs:12,winPoints:2,tiePoints:1,nrPoints:1,teams:[],matches:[]};remote={readPhoto:async id=>{const snap=await dbMod.getDoc(dbMod.doc(db,'vpl_league_photos',id));if(!snap.exists())throw Error('Photo not found');return snap.data().image},uploadPhoto:async v=>{if(!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v)||v.length>180000)throw Error('Invalid compressed image. Re-select the photo.');const id=uid();photoPending.set(id,v);photoCache.set(id,v);return 'photo:'+id},login:(email,password)=>authMod.signInWithEmailAndPassword(auth,email,password),logout:()=>authMod.signOut(auth),save:async(next,expected)=>{await dbMod.runTransaction(db,async tx=>{const snap=await tx.get(ref),current=snap.exists()?snap.data().revision:0;if(current!==expected)throw Error('Another admin updated this season. Close the editor and reopen it.');const ids=collectPhotoIds(next);for(const id of ids)if(photoPending.has(id))tx.set(dbMod.doc(db,'vpl_league_photos',id),{image:photoPending.get(id)});tx.set(ref,{revision:expected+1,data:next})});for(const id of collectPhotoIds(next))photoPending.delete(id)}};dbMod.onSnapshot(ref,snap=>{if(snap.exists()){const x=snap.data();data=x.data;revision=x.revision}else revision=0;ready=true;render()},err=>{loadError=err.message;ready=false;render()});authMod.onAuthStateChanged(auth,async user=>{admin=false;if(user){try{const s=await dbMod.getDoc(dbMod.doc(db,'vpl_league_admins',user.uid));admin=s.exists()&&s.data().active===true;if(!admin){await authMod.signOut(auth);toast('This account is not an authorized league admin.',true)}}catch(e){toast('Unable to verify admin permission.',true)}}render()})}catch(e){loadError=e.message;ready=false;render()}}
 if(FIREBASE_CONFIG)connectFirebase();
 </script></body></html>
